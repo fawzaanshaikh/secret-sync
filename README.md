@@ -83,4 +83,4 @@ server/   Node/Express API, SQLite storage, RBAC and review-flow logic
 ui/       React/Vite frontend
 ```
 
-See `CLAUDE.md` (local, gitignored) for contribution conventions used with Claude Code, and `CONCEPT_SUMMARY.md` (local, gitignored) for a write-up of the concepts/patterns used throughout the codebase
+See `CLAUDE.md` (local, gitignored) for contribution conventions used with Claude Code, and `CONCEPT_SUMMARY.md` (local, gitignored) for a write-up of the concepts/patterns used throughout the codebase.
