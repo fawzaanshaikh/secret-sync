@@ -104,23 +104,22 @@ export function ProjectPage() {
       <h1>{project.name}</h1>
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Branches</h3>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        <h3>Branches</h3>
+        <div className="row-wrap" style={{ marginBottom: 12 }}>
           {project.branches.map((b) => (
             <button
               key={b.id}
               type="button"
-              className="btn"
-              style={b.id === activeBranchId ? { borderColor: 'var(--color-primary)' } : undefined}
+              className={`chip${b.id === activeBranchId ? ' active' : ''}`}
               onClick={() => setActiveBranchId(b.id)}
             >
-              {b.name} {Boolean(b.is_protected) && <span className="badge badge-protected" style={{ marginLeft: 6 }}>protected</span>}
+              {b.name} {Boolean(b.is_protected) && <span className="badge badge-protected">protected</span>}
             </button>
           ))}
         </div>
 
         {isAdmin && (
-          <form onSubmit={handleCreateBranch} style={{ display: 'flex', gap: 8 }}>
+          <form onSubmit={handleCreateBranch} className="row">
             <input
               className="input mono"
               placeholder="branch-name"
@@ -135,8 +134,8 @@ export function ProjectPage() {
 
       {activeBranch && isAdmin && (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Branch settings: {activeBranch.name}</h3>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <h3>Branch settings: {activeBranch.name}</h3>
+          <label className="row" style={{ fontSize: '0.9rem' }}>
             <input
               type="checkbox"
               checked={Boolean(activeBranch.is_protected)}
@@ -145,7 +144,7 @@ export function ProjectPage() {
             Protected (require review before changes apply)
           </label>
           {Boolean(activeBranch.is_protected) && (
-            <div className="form-row" style={{ maxWidth: 200, marginTop: 12 }}>
+            <div className="form-row" style={{ maxWidth: 200, marginTop: 12, marginBottom: 0 }}>
               <label htmlFor="approvals">Required approvals</label>
               <input
                 id="approvals"
@@ -163,22 +162,22 @@ export function ProjectPage() {
 
       {activeBranch && (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Env vars: {activeBranch.name}</h3>
+          <h3>Env vars: {activeBranch.name}</h3>
           <EnvVarEditor projectId={projectId} branch={activeBranch} canWrite />
         </div>
       )}
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Members</h3>
+        <h3>Members</h3>
         <ul style={{ margin: 0, paddingLeft: 20 }}>
           {project.members.map((m) => (
-            <li key={m.id}>
+            <li key={m.id} style={{ padding: '4px 0' }}>
               {m.username} <span className="muted">({m.role})</span>
               {isAdmin && (
                 <button
                   type="button"
-                  className="btn btn-danger"
-                  style={{ marginLeft: 8, padding: '2px 8px' }}
+                  className="btn btn-danger btn-sm"
+                  style={{ marginLeft: 8 }}
                   onClick={() => handleRemoveMember(m.id)}
                 >
                   Remove
@@ -189,7 +188,7 @@ export function ProjectPage() {
         </ul>
 
         {isAdmin && (
-          <form onSubmit={handleAddMember} style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          <form onSubmit={handleAddMember} className="row" style={{ marginTop: 12 }}>
             <select
               className="input"
               value={newMemberId}

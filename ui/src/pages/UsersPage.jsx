@@ -38,7 +38,7 @@ export function UsersPage() {
       <h1>Users</h1>
 
       <form onSubmit={handleCreate} className="card">
-        <h3 style={{ marginTop: 0 }}>Add user</h3>
+        <h3>Add user</h3>
         <div className="form-row">
           <label htmlFor="username">Username</label>
           <input

@@ -44,14 +44,14 @@ export function DashboardPage() {
       <h1>Dashboard</h1>
 
       {pendingCount > 0 && (
-        <div className="card" style={{ marginBottom: 16 }}>
+        <div className="card">
           <span className="badge badge-pending">{pendingCount} pending</span>{' '}
           <Link to="/review">proposal{pendingCount === 1 ? '' : 's'} awaiting your review</Link>
         </div>
       )}
 
       {isAdmin && (
-        <form onSubmit={handleCreateProject} className="card" style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+        <form onSubmit={handleCreateProject} className="card row" style={{ alignItems: 'flex-end' }}>
           <div className="form-row" style={{ flex: 1, marginBottom: 0 }}>
             <label htmlFor="new-project">New project</label>
             <input
@@ -67,12 +67,12 @@ export function DashboardPage() {
         </form>
       )}
 
-      <div style={{ marginTop: 16 }}>
+      <div className="stack stack-lg" style={{ marginTop: 16 }}>
         {projects.length === 0 && <p className="muted">No projects yet.</p>}
         {projects.map((project) => (
-          <Link key={project.id} to={`/projects/${project.id}`} style={{ textDecoration: 'none' }}>
+          <Link key={project.id} to={`/projects/${project.id}`} className="card-link">
             <div className="card">
-              <strong style={{ color: 'var(--color-text)' }}>{project.name}</strong>
+              <strong>{project.name}</strong>
               <div className="muted">Created {new Date(project.created_at).toLocaleDateString()}</div>
             </div>
           </Link>

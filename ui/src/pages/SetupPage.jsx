@@ -23,7 +23,7 @@ export function SetupPage() {
   }
 
   return (
-    <div className="app-main" style={{ maxWidth: 420, margin: '80px auto' }}>
+    <div className="auth-page">
       <div className="card">
         <h1>Welcome to SecretSync</h1>
         <p className="muted">No admin account exists yet. Create the first Admin to finish setup.</p>
