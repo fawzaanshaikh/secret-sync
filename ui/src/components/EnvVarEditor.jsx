@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
+import { useToast } from '../context/ToastContext.jsx';
+import { parseImportFile } from '../lib/importFile.js';
+
+const MAX_KEY_LENGTH = 200; // matches the server-side zod schema in server/src/routes/envVars.js
 
 // Tracks uncommitted edits as a map keyed by env var key, diffed against the
 // last-fetched server state, so "Save changes" submits only what actually changed.
 export function EnvVarEditor({ projectId, branch, canWrite }) {
+  const { showSuccess, showError } = useToast();
   const [vars, setVars] = useState([]);
   const [revealed, setRevealed] = useState({});
   const [edits, setEdits] = useState({});
@@ -11,6 +16,7 @@ export function EnvVarEditor({ projectId, branch, canWrite }) {
   const [newValue, setNewValue] = useState('');
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     setEdits({});
@@ -57,6 +63,44 @@ export function EnvVarEditor({ projectId, branch, canWrite }) {
     setEdits((prev) => ({ ...prev, [newKey]: { action: 'add', newValue: newValue } }));
     setNewKey('');
     setNewValue('');
+  }
+
+  function handleFileSelected(e) {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow re-selecting the same file
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onerror = () => showError(`Could not read ${file.name}.`);
+    reader.onload = () => {
+      let entries;
+      try {
+        entries = parseImportFile(file.name, String(reader.result ?? ''));
+      } catch (err) {
+        showError(err.message);
+        return;
+      }
+
+      if (entries.length === 0) {
+        showError(`No key/value pairs found in ${file.name}.`);
+        return;
+      }
+
+      let imported = 0;
+      let skipped = 0;
+      for (const { key, value } of entries) {
+        if (!key || key.length > MAX_KEY_LENGTH) {
+          skipped++;
+          continue;
+        }
+        updateValue(key, value, !vars.some((v) => v.key === key));
+        imported++;
+      }
+
+      const skippedNote = skipped > 0 ? `, skipped ${skipped} invalid row${skipped === 1 ? '' : 's'}` : '';
+      showSuccess(`Imported ${imported} var${imported === 1 ? '' : 's'} from ${file.name}${skippedNote}. Review and save to apply.`);
+    };
+    reader.readAsText(file);
   }
 
   async function handleSave() {
@@ -131,7 +175,7 @@ export function EnvVarEditor({ projectId, branch, canWrite }) {
                   {revealed[row.key] ? 'Hide' : 'Reveal'}
                 </button>
                 {canWrite && !row.deleted && (
-                  <button type="button" className="btn btn-danger" style={{ marginLeft: 8 }} onClick={() => toggleDelete(row.key, row.isNew)}>
+                  <button type="button" className="btn btn-danger btn-sm" style={{ marginLeft: 8 }} onClick={() => toggleDelete(row.key, row.isNew)}>
                     Delete
                   </button>
                 )}
@@ -145,7 +189,24 @@ export function EnvVarEditor({ projectId, branch, canWrite }) {
       </table>
 
       {canWrite && (
-        <form onSubmit={addRow} style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+        <div className="row" style={{ marginTop: 16 }}>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".env,.csv,text/csv,text/plain"
+            style={{ display: 'none' }}
+            onChange={handleFileSelected}
+            data-testid="import-file-input"
+          />
+          <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
+            Import from .env/.csv
+          </button>
+          <span className="muted">Added to your pending edits below, nothing is saved until you submit.</span>
+        </div>
+      )}
+
+      {canWrite && (
+        <form onSubmit={addRow} className="row" style={{ marginTop: 16 }}>
           <input className="input mono" placeholder="KEY" value={newKey} onChange={(e) => setNewKey(e.target.value)} />
           <input className="input mono" placeholder="value" value={newValue} onChange={(e) => setNewValue(e.target.value)} />
           <button type="submit" className="btn">Add</button>
