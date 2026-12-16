@@ -7,6 +7,7 @@ import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 import { SetupPage } from './pages/SetupPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
+import { ProjectsPage } from './pages/ProjectsPage.jsx';
 import { ProjectPage } from './pages/ProjectPage.jsx';
 import { ReviewPage } from './pages/ReviewPage.jsx';
 import { UsersPage } from './pages/UsersPage.jsx';
@@ -19,6 +20,7 @@ function AppRoutes() {
 
       <Route element={<ProtectedRoute><Shell /></ProtectedRoute>}>
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:projectId" element={<ProjectPage />} />
         <Route path="/review" element={<ReviewPage />} />
         <Route

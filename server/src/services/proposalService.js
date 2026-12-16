@@ -1,6 +1,7 @@
 import { branchRepository } from '../repositories/branchRepository.js';
 import { proposalRepository } from '../repositories/proposalRepository.js';
 import { envVarRepository } from '../repositories/envVarRepository.js';
+import { changeLogRepository } from '../repositories/changeLogRepository.js';
 
 class ForbiddenError extends Error {
   constructor(message) {
@@ -43,6 +44,14 @@ export const proposalService = {
 
     if (approvals >= branch.required_approvals) {
       envVarRepository.applyChanges(branch.id, updated.changes, reviewer.id);
+      changeLogRepository.recordBatch({
+        projectId: branch.project_id,
+        branchId: branch.id,
+        changes: updated.changes,
+        actorId: reviewer.id,
+        source: 'proposal',
+        proposalId,
+      });
       proposalRepository.resolve(proposalId, 'approved');
     }
 

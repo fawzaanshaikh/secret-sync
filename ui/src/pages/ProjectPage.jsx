@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { EnvVarEditor } from '../components/EnvVarEditor.jsx';
+import { Accordion } from '../components/Accordion.jsx';
 
 export function ProjectPage() {
   const { projectId } = useParams();
@@ -104,23 +105,22 @@ export function ProjectPage() {
       <h1>{project.name}</h1>
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Branches</h3>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        <h3>Branches</h3>
+        <div className="row-wrap" style={{ marginBottom: 12 }}>
           {project.branches.map((b) => (
             <button
               key={b.id}
               type="button"
-              className="btn"
-              style={b.id === activeBranchId ? { borderColor: 'var(--color-primary)' } : undefined}
+              className={`chip${b.id === activeBranchId ? ' active' : ''}`}
               onClick={() => setActiveBranchId(b.id)}
             >
-              {b.name} {Boolean(b.is_protected) && <span className="badge badge-protected" style={{ marginLeft: 6 }}>protected</span>}
+              {b.name} {Boolean(b.is_protected) && <span className="badge badge-protected">protected</span>}
             </button>
           ))}
         </div>
 
         {isAdmin && (
-          <form onSubmit={handleCreateBranch} style={{ display: 'flex', gap: 8 }}>
+          <form onSubmit={handleCreateBranch} className="row">
             <input
               className="input mono"
               placeholder="branch-name"
@@ -134,9 +134,8 @@ export function ProjectPage() {
       </div>
 
       {activeBranch && isAdmin && (
-        <div className="card">
-          <h3 style={{ marginTop: 0 }}>Branch settings: {activeBranch.name}</h3>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <Accordion title={`Branch settings: ${activeBranch.name}`}>
+          <label className="row" style={{ fontSize: '0.9rem' }}>
             <input
               type="checkbox"
               checked={Boolean(activeBranch.is_protected)}
@@ -145,7 +144,7 @@ export function ProjectPage() {
             Protected (require review before changes apply)
           </label>
           {Boolean(activeBranch.is_protected) && (
-            <div className="form-row" style={{ maxWidth: 200, marginTop: 12 }}>
+            <div className="form-row" style={{ maxWidth: 200, marginTop: 12, marginBottom: 0 }}>
               <label htmlFor="approvals">Required approvals</label>
               <input
                 id="approvals"
@@ -158,38 +157,36 @@ export function ProjectPage() {
               />
             </div>
           )}
-        </div>
+        </Accordion>
       )}
 
       {activeBranch && (
-        <div className="card">
-          <h3 style={{ marginTop: 0 }}>Env vars: {activeBranch.name}</h3>
+        <Accordion title={`Env vars: ${activeBranch.name}`}>
           <EnvVarEditor projectId={projectId} branch={activeBranch} canWrite />
-        </div>
+        </Accordion>
       )}
 
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>Members</h3>
-        <ul style={{ margin: 0, paddingLeft: 20 }}>
+      <Accordion title="Members">
+        <div>
           {project.members.map((m) => (
-            <li key={m.id}>
-              {m.username} <span className="muted">({m.role})</span>
+            <div key={m.id} className="member-row spread">
+              <div className="row">
+                <span className="avatar" aria-hidden="true">{m.username[0]}</span>
+                <span>{m.username}</span>
+                <span className={`badge ${m.role === 'admin' ? 'badge-protected' : 'badge-neutral'}`}>{m.role}</span>
+              </div>
               {isAdmin && (
-                <button
-                  type="button"
-                  className="btn btn-danger"
-                  style={{ marginLeft: 8, padding: '2px 8px' }}
-                  onClick={() => handleRemoveMember(m.id)}
-                >
+                <button type="button" className="btn btn-danger" onClick={() => handleRemoveMember(m.id)}>
                   Remove
                 </button>
               )}
-            </li>
+            </div>
           ))}
-        </ul>
+          {project.members.length === 0 && <p className="muted">No members yet.</p>}
+        </div>
 
         {isAdmin && (
-          <form onSubmit={handleAddMember} style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          <form onSubmit={handleAddMember} className="row" style={{ marginTop: 12 }}>
             <select
               className="input"
               value={newMemberId}
@@ -205,7 +202,7 @@ export function ProjectPage() {
             <button type="submit" className="btn">Add member</button>
           </form>
         )}
-      </div>
+      </Accordion>
     </div>
   );
 }

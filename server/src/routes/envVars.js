@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { branchRepository } from '../repositories/branchRepository.js';
 import { envVarRepository } from '../repositories/envVarRepository.js';
+import { changeLogRepository } from '../repositories/changeLogRepository.js';
 import { proposalService } from '../services/proposalService.js';
 import { requireAuth } from '../middleware/auth.js';
 import { requireProjectMember } from '../middleware/projectAccess.js';
@@ -38,6 +39,13 @@ router.post('/:branchId', requireAuth, requireProjectMember, (req, res) => {
   }
 
   envVarRepository.applyChanges(branch.id, parsed.data, req.user.id);
+  changeLogRepository.recordBatch({
+    projectId: Number(req.params.projectId),
+    branchId: branch.id,
+    changes: parsed.data,
+    actorId: req.user.id,
+    source: 'direct',
+  });
   return res.status(200).json(envVarRepository.listForBranch(branch.id));
 });
 

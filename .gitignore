@@ -10,3 +10,4 @@ data/
 *.db-shm
 tests/.tmp/
 deployment/.run/
+misc/

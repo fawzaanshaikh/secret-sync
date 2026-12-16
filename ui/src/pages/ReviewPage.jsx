@@ -47,7 +47,7 @@ function ProposalCard({ proposal, onReviewed }) {
 
   return (
     <div className="card">
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+      <div className="spread">
         <strong>Proposal #{proposal.id}</strong>
         <span className="muted">{new Date(proposal.created_at).toLocaleString()}</span>
       </div>
@@ -73,7 +73,7 @@ function ProposalCard({ proposal, onReviewed }) {
         />
       </div>
 
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div className="row">
         <button type="button" className="btn btn-primary" disabled={submitting} onClick={() => decide('approve')}>
           Approve
         </button>
