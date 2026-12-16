@@ -140,6 +140,31 @@ export function EnvVarEditor({ projectId, branch, canWrite }) {
         </p>
       )}
 
+      {canWrite && (
+        <div className="spread" style={{ alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 16, gap: 12 }}>
+          <form onSubmit={addRow} className="row">
+            <input className="input mono" placeholder="KEY" value={newKey} onChange={(e) => setNewKey(e.target.value)} />
+            <input className="input mono" placeholder="value" value={newValue} onChange={(e) => setNewValue(e.target.value)} />
+            <button type="submit" className="btn">Add</button>
+          </form>
+
+          <div className="stack" style={{ alignItems: 'flex-end', gap: 4 }}>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".env,.csv,text/csv,text/plain"
+              style={{ display: 'none' }}
+              onChange={handleFileSelected}
+              data-testid="import-file-input"
+            />
+            <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
+              Import from .env/.csv
+            </button>
+            <span className="muted" style={{ fontSize: '0.75rem' }}>Added to pending edits, nothing saved until you submit.</span>
+          </div>
+        </div>
+      )}
+
       <table>
         <thead>
           <tr>
@@ -175,7 +200,7 @@ export function EnvVarEditor({ projectId, branch, canWrite }) {
                   {revealed[row.key] ? 'Hide' : 'Reveal'}
                 </button>
                 {canWrite && !row.deleted && (
-                  <button type="button" className="btn btn-danger btn-sm" style={{ marginLeft: 8 }} onClick={() => toggleDelete(row.key, row.isNew)}>
+                  <button type="button" className="btn btn-danger" style={{ marginLeft: 8 }} onClick={() => toggleDelete(row.key, row.isNew)}>
                     Delete
                   </button>
                 )}
@@ -187,31 +212,6 @@ export function EnvVarEditor({ projectId, branch, canWrite }) {
           )}
         </tbody>
       </table>
-
-      {canWrite && (
-        <div className="row" style={{ marginTop: 16 }}>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".env,.csv,text/csv,text/plain"
-            style={{ display: 'none' }}
-            onChange={handleFileSelected}
-            data-testid="import-file-input"
-          />
-          <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
-            Import from .env/.csv
-          </button>
-          <span className="muted">Added to your pending edits below, nothing is saved until you submit.</span>
-        </div>
-      )}
-
-      {canWrite && (
-        <form onSubmit={addRow} className="row" style={{ marginTop: 16 }}>
-          <input className="input mono" placeholder="KEY" value={newKey} onChange={(e) => setNewKey(e.target.value)} />
-          <input className="input mono" placeholder="value" value={newValue} onChange={(e) => setNewValue(e.target.value)} />
-          <button type="submit" className="btn">Add</button>
-        </form>
-      )}
 
       {canWrite && (
         <div style={{ marginTop: 16 }}>

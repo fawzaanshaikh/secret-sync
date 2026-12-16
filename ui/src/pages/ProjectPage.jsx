@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { EnvVarEditor } from '../components/EnvVarEditor.jsx';
+import { Accordion } from '../components/Accordion.jsx';
 
 export function ProjectPage() {
   const { projectId } = useParams();
@@ -133,8 +134,7 @@ export function ProjectPage() {
       </div>
 
       {activeBranch && isAdmin && (
-        <div className="card">
-          <h3>Branch settings: {activeBranch.name}</h3>
+        <Accordion title={`Branch settings: ${activeBranch.name}`}>
           <label className="row" style={{ fontSize: '0.9rem' }}>
             <input
               type="checkbox"
@@ -157,35 +157,33 @@ export function ProjectPage() {
               />
             </div>
           )}
-        </div>
+        </Accordion>
       )}
 
       {activeBranch && (
-        <div className="card">
-          <h3>Env vars: {activeBranch.name}</h3>
+        <Accordion title={`Env vars: ${activeBranch.name}`}>
           <EnvVarEditor projectId={projectId} branch={activeBranch} canWrite />
-        </div>
+        </Accordion>
       )}
 
-      <div className="card">
-        <h3>Members</h3>
-        <ul style={{ margin: 0, paddingLeft: 20 }}>
+      <Accordion title="Members">
+        <div>
           {project.members.map((m) => (
-            <li key={m.id} style={{ padding: '4px 0' }}>
-              {m.username} <span className="muted">({m.role})</span>
+            <div key={m.id} className="member-row spread">
+              <div className="row">
+                <span className="avatar" aria-hidden="true">{m.username[0]}</span>
+                <span>{m.username}</span>
+                <span className={`badge ${m.role === 'admin' ? 'badge-protected' : 'badge-neutral'}`}>{m.role}</span>
+              </div>
               {isAdmin && (
-                <button
-                  type="button"
-                  className="btn btn-danger btn-sm"
-                  style={{ marginLeft: 8 }}
-                  onClick={() => handleRemoveMember(m.id)}
-                >
+                <button type="button" className="btn btn-danger" onClick={() => handleRemoveMember(m.id)}>
                   Remove
                 </button>
               )}
-            </li>
+            </div>
           ))}
-        </ul>
+          {project.members.length === 0 && <p className="muted">No members yet.</p>}
+        </div>
 
         {isAdmin && (
           <form onSubmit={handleAddMember} className="row" style={{ marginTop: 12 }}>
@@ -204,7 +202,7 @@ export function ProjectPage() {
             <button type="submit" className="btn">Add member</button>
           </form>
         )}
-      </div>
+      </Accordion>
     </div>
   );
 }

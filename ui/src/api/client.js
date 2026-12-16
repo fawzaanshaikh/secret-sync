@@ -88,4 +88,7 @@ export const api = {
   getProposal: (proposalId) => request(`/proposals/${proposalId}`),
   reviewProposal: (proposalId, decision, comment) =>
     request(`/proposals/${proposalId}/reviews`, { method: 'POST', body: { decision, comment } }),
+
+  listRecentActivity: (limit) => request(`/activity/recent${limit ? `?limit=${limit}` : ''}`),
+  listDailyActivity: (days) => request(`/activity/daily${days ? `?days=${days}` : ''}`),
 };

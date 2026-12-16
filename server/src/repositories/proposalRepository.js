@@ -72,11 +72,15 @@ export const proposalRepository = {
   listPendingForReviewer(userId, role) {
     // Pending proposals in projects the user belongs to (or any project, if admin),
     // excluding their own proposals and branches they've already reviewed.
+    // Includes proposer/branch/project names for the "pending reviews" board.
     const db = getDb();
     const rows = db
       .prepare(
-        `SELECT DISTINCT p.* FROM proposals p
+        `SELECT DISTINCT p.*, proposer.username AS proposer_username, b.name AS branch_name, proj.name AS project_name
+         FROM proposals p
          JOIN branches b ON b.id = p.branch_id
+         JOIN projects proj ON proj.id = b.project_id
+         JOIN users proposer ON proposer.id = p.proposed_by
          LEFT JOIN project_members pm ON pm.project_id = b.project_id AND pm.user_id = ?
          WHERE p.status = 'pending'
            AND p.proposed_by != ?

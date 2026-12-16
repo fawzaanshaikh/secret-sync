@@ -7,10 +7,11 @@
   --color-border-strong: #c0c6d1;
   --color-text: #14161c;
   --color-text-muted: #636b7a;
-  --color-primary: #3356d6;
-  --color-primary-hover: #2744ad;
-  --color-primary-soft: rgba(51, 86, 214, 0.1);
+  --color-primary: #a3134f;
+  --color-primary-hover: #840f40;
+  --color-primary-soft: rgba(163, 19, 79, 0.1);
   --color-danger: #c8323a;
+  --color-danger-hover: #a3272d;
   --color-danger-soft: rgba(200, 50, 58, 0.1);
   --color-success: #1f9d64;
   --color-success-soft: rgba(31, 157, 100, 0.1);
@@ -39,52 +40,54 @@
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #0a0c10;
-  --color-surface: #12141b;
-  --color-surface-raised: #191c25;
-  --color-surface-hover: #20242f;
-  --color-border: #262b36;
-  --color-border-strong: #353c4a;
-  --color-text: #e7e9ee;
-  --color-text-muted: #8b93a3;
-  --color-primary: #5b8cff;
-  --color-primary-hover: #7aa2ff;
-  --color-primary-soft: rgba(91, 140, 255, 0.14);
+  --color-bg: #000000;
+  --color-surface: #111111;
+  --color-surface-raised: #1a1a1a;
+  --color-surface-hover: #242424;
+  --color-border: #2a2a2a;
+  --color-border-strong: #3d3d3d;
+  --color-text: #f2f2f3;
+  --color-text-muted: #9a9a9f;
+  --color-primary: #ff2d8a;
+  --color-primary-hover: #ff5fa8;
+  --color-primary-soft: rgba(255, 45, 138, 0.16);
   --color-danger: #f0585d;
+  --color-danger-hover: #ff7a7e;
   --color-danger-soft: rgba(240, 88, 93, 0.14);
   --color-success: #3ecf8e;
   --color-success-soft: rgba(62, 207, 142, 0.14);
   --color-warning: #f2b84b;
   --color-warning-soft: rgba(242, 184, 75, 0.14);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.6);
 
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
-    --color-bg: #0a0c10;
-    --color-surface: #12141b;
-    --color-surface-raised: #191c25;
-    --color-surface-hover: #20242f;
-    --color-border: #262b36;
-    --color-border-strong: #353c4a;
-    --color-text: #e7e9ee;
-    --color-text-muted: #8b93a3;
-    --color-primary: #5b8cff;
-    --color-primary-hover: #7aa2ff;
-    --color-primary-soft: rgba(91, 140, 255, 0.14);
+    --color-bg: #000000;
+    --color-surface: #111111;
+    --color-surface-raised: #1a1a1a;
+    --color-surface-hover: #242424;
+    --color-border: #2a2a2a;
+    --color-border-strong: #3d3d3d;
+    --color-text: #f2f2f3;
+    --color-text-muted: #9a9a9f;
+    --color-primary: #ff2d8a;
+    --color-primary-hover: #ff5fa8;
+    --color-primary-soft: rgba(255, 45, 138, 0.16);
     --color-danger: #f0585d;
+    --color-danger-hover: #ff7a7e;
     --color-danger-soft: rgba(240, 88, 93, 0.14);
     --color-success: #3ecf8e;
     --color-success-soft: rgba(62, 207, 142, 0.14);
     --color-warning: #f2b84b;
     --color-warning-soft: rgba(242, 184, 75, 0.14);
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.6);
 
     color-scheme: dark;
   }
@@ -209,6 +212,51 @@ h3 {
   gap: var(--spacing-2);
 }
 
+.theme-toggle {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 34px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--color-primary);
+  transition: transform var(--transition-fast);
+}
+
+.theme-toggle-thumb.dark {
+  transform: translateX(100%);
+}
+
+.theme-toggle-option {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  z-index: 1;
+  transition: color var(--transition-fast);
+}
+
+.theme-toggle-option.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
 .app-nav-user {
   display: flex;
   align-items: center;
@@ -277,6 +325,21 @@ h3 {
   transform: translateY(-1px);
 }
 
+.notice-card {
+  border-left: 3px solid var(--color-warning);
+}
+
+.notice-arrow {
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+.card-link:hover .notice-arrow {
+  transform: translateX(3px);
+  color: var(--color-primary);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -323,14 +386,15 @@ a:focus-visible {
 }
 
 .btn-danger {
-  background: transparent;
+  background: var(--color-danger);
   border-color: var(--color-danger);
-  color: var(--color-danger);
+  color: #ffffff;
+  font-weight: 600;
 }
 
 .btn-danger:hover {
-  background: var(--color-danger);
-  color: white;
+  background: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
 }
 
 .btn-sm {
@@ -368,6 +432,208 @@ a:focus-visible {
 .badge-approved { background: var(--color-success-soft); color: var(--color-success); }
 .badge-rejected { background: var(--color-danger-soft); color: var(--color-danger); }
 .badge-protected { background: var(--color-primary-soft); color: var(--color-primary); }
+.badge-neutral { background: var(--color-surface-raised); color: var(--color-text-muted); }
+
+.accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  color: var(--color-text);
+  font-family: inherit;
+  text-align: left;
+}
+
+.accordion-trigger h3 {
+  margin: 0;
+}
+
+.accordion-chevron {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  transition: transform var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.accordion-chevron.open {
+  transform: rotate(180deg);
+}
+
+.accordion-body {
+  margin-top: var(--spacing-3);
+}
+
+/* Self-contained (not just a modifier on .row-wrap): a shared class whose
+   align-items a later rule can silently override is exactly how this broke
+   last time, so this one owns its own full layout instead. */
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--spacing-2);
+}
+
+.stat-tile {
+  flex: 0 0 auto;
+  width: 180px;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stat-label {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  margin-top: var(--spacing-1);
+}
+
+/* chart-plot holds a y-axis (chart-axis) beside the bars (chart-bars), both
+   exactly CHART_TRACK_HEIGHT tall and top-aligned, so a tick's `bottom: X%`
+   lines up with a bar of the same value's `height: X%`. */
+.chart-plot {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+}
+
+.chart-axis {
+  position: relative;
+  width: 32px;
+  height: 120px;
+  flex-shrink: 0;
+}
+
+.chart-axis-tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transform: translateY(50%);
+}
+
+.chart-axis-label {
+  min-width: 16px;
+  text-align: right;
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.chart-axis-gridline {
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+}
+
+.chart-bars {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-3);
+}
+
+.chart-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.chart-bar-track {
+  width: 100%;
+  max-width: 24px;
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chart-bar {
+  position: relative;
+  width: 100%;
+  min-height: 3px;
+  background: var(--color-primary);
+  border-radius: 4px 4px 0 0;
+  transition: background var(--transition-fast);
+}
+
+.chart-bar:hover,
+.chart-bar:focus-visible {
+  background: var(--color-primary-hover);
+  outline: none;
+}
+
+.chart-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+  z-index: 1;
+}
+
+.chart-bar:hover .chart-tooltip,
+.chart-bar:focus-visible .chart-tooltip {
+  opacity: 1;
+}
+
+.chart-bar-label {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.activity-row {
+  padding: var(--spacing-2) var(--spacing-2);
+  margin: 0 calc(var(--spacing-2) * -1);
+  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.activity-row:last-child {
+  border-bottom: none;
+}
+
+.activity-row-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.activity-row-link:hover .activity-row {
+  background: var(--color-surface-raised);
+  box-shadow: 0 0 0 1px var(--color-primary), 0 0 20px 1px var(--color-primary-soft);
+}
+
+.member-row {
+  padding: var(--spacing-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.member-row:last-child {
+  border-bottom: none;
+}
 
 /* Segmented/chip selector, e.g. the branch picker on a project page. */
 .chip {

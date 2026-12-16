@@ -1,5 +1,7 @@
 import { getDb } from '../db/connection.js';
 
+const RECENT_CHANGE_WINDOW_DAYS = 7;
+
 export const projectRepository = {
   create({ name, createdBy }) {
     const db = getDb();
@@ -17,14 +19,20 @@ export const projectRepository = {
     return getDb().prepare('SELECT * FROM projects WHERE id = ?').get(id);
   },
 
+  // Includes env var count (across all branches) and a recent-change count
+  // (change_log rows in the last RECENT_CHANGE_WINDOW_DAYS), for the dashboard/projects list.
   listForUser(userId, role) {
     const db = getDb();
+    const countsSql = `
+      (SELECT COUNT(*) FROM env_vars ev JOIN branches b ON b.id = ev.branch_id WHERE b.project_id = p.id) AS env_var_count,
+      (SELECT COUNT(*) FROM change_log cl WHERE cl.project_id = p.id AND cl.created_at >= datetime('now', '-${RECENT_CHANGE_WINDOW_DAYS} days')) AS recent_change_count
+    `;
     if (role === 'admin') {
-      return db.prepare('SELECT * FROM projects ORDER BY created_at DESC').all();
+      return db.prepare(`SELECT p.*, ${countsSql} FROM projects p ORDER BY p.created_at DESC`).all();
     }
     return db
       .prepare(
-        `SELECT p.* FROM projects p
+        `SELECT p.*, ${countsSql} FROM projects p
          JOIN project_members pm ON pm.project_id = p.id
          WHERE pm.user_id = ?
          ORDER BY p.created_at DESC`

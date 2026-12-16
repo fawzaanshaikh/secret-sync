@@ -21,9 +21,8 @@
 
 ## Where this surfaces in the UI
 
-- `ReviewPage.jsx`: "needs your review" queue (`GET /api/proposals/pending`) - pending proposals in the reviewer's projects, excluding their own proposals and branches they've already reviewed.
-- Dashboard shows a count badge for the same queue.
-- Each pending proposal shows a running approval count and lets the reviewer approve/reject with an optional comment (max 500 characters).
+- `ReviewPage.jsx`: "needs your review" queue (`GET /api/proposals/pending`) - pending proposals in the reviewer's projects, excluding their own proposals and branches they've already reviewed. Lets the reviewer approve/reject with an optional comment (max 500 characters), and shows a running approval count.
+- `DashboardPage.jsx`: a read-only "Pending reviews" board listing the same queue (branch, project, proposer, change count, time), linking through to the Review queue page to actually act on them. `listPendingForReviewer` additionally joins `proposer_username`, `branch_name`, and `project_name` onto each row for this display.
 
 ## Admins and the pending queue
 

@@ -7,6 +7,7 @@ import projectRoutes from './routes/projects.js';
 import branchRoutes from './routes/branches.js';
 import envVarRoutes from './routes/envVars.js';
 import proposalRoutes from './routes/proposals.js';
+import activityRoutes from './routes/activity.js';
 
 getDb(); // opens the connection and runs pending migrations on boot
 
@@ -22,6 +23,7 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/projects/:projectId/branches', branchRoutes);
 app.use('/api/projects/:projectId/env', envVarRoutes);
 app.use('/api/proposals', proposalRoutes);
+app.use('/api/activity', activityRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);
