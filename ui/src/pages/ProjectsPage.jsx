@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useConfirm } from '../context/ConfirmContext.jsx';
 
 export function ProjectsPage() {
   const { isAdmin } = useAuth();
+  const confirm = useConfirm();
   const [projects, setProjects] = useState([]);
   const [newProjectName, setNewProjectName] = useState('');
   const [loading, setLoading] = useState(true);
@@ -37,9 +39,13 @@ export function ProjectsPage() {
   async function handleDeleteProject(e, project) {
     e.preventDefault();
     e.stopPropagation();
-    if (!window.confirm(`Delete project "${project.name}"? This removes all its branches and env vars. This cannot be undone.`)) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: 'Delete project',
+      message: `Delete project "${project.name}"? This removes all its branches and env vars. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      danger: true,
+    });
+    if (!confirmed) return;
     try {
       await api.deleteProject(project.id);
       await refresh();
