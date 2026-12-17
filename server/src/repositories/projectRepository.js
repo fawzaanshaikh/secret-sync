@@ -57,6 +57,10 @@ export const projectRepository = {
     getDb().prepare('DELETE FROM project_members WHERE project_id = ? AND user_id = ?').run(projectId, userId);
   },
 
+  delete(projectId) {
+    getDb().prepare('DELETE FROM projects WHERE id = ?').run(projectId);
+  },
+
   listMembers(projectId) {
     return getDb()
       .prepare(

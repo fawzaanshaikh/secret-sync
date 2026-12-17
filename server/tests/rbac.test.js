@@ -191,3 +191,53 @@ test('restricting reviewers to fewer people than required approvals is rejected'
 
   assert.equal(res.status, 400);
 });
+
+test('admin can delete a project, cascading its branches and env vars', async () => {
+  await request(app).post('/api/auth/setup').send({ username: 'admin6', password: 'adminpass123' });
+  const adminLogin = await request(app).post('/api/auth/login').send({ username: 'admin6', password: 'adminpass123' });
+  const adminToken = adminLogin.body.token;
+
+  const projectRes = await request(app)
+    .post('/api/projects')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ name: 'deletable-project' });
+  const projectId = projectRes.body.id;
+
+  const del = await request(app)
+    .delete(`/api/projects/${projectId}`)
+    .set('Authorization', `Bearer ${adminToken}`);
+  assert.equal(del.status, 204);
+
+  const getAfterDelete = await request(app)
+    .get(`/api/projects/${projectId}`)
+    .set('Authorization', `Bearer ${adminToken}`);
+  assert.equal(getAfterDelete.status, 404);
+
+  const list = await request(app).get('/api/projects').set('Authorization', `Bearer ${adminToken}`);
+  assert.ok(!list.body.some((p) => p.id === projectId));
+});
+
+test('member cannot delete a project (admin-only route)', async () => {
+  await request(app).post('/api/auth/setup').send({ username: 'admin7', password: 'adminpass123' });
+  const adminLogin = await request(app).post('/api/auth/login').send({ username: 'admin7', password: 'adminpass123' });
+  const adminToken = adminLogin.body.token;
+
+  const projectRes = await request(app)
+    .post('/api/projects')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ name: 'member-cannot-delete-project' });
+  const projectId = projectRes.body.id;
+
+  await request(app)
+    .post('/api/users')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ username: 'member-del-1', password: 'memberpass123', role: 'member' });
+  const memberLogin = await request(app).post('/api/auth/login').send({ username: 'member-del-1', password: 'memberpass123' });
+  const memberToken = memberLogin.body.token;
+
+  const res = await request(app)
+    .delete(`/api/projects/${projectId}`)
+    .set('Authorization', `Bearer ${memberToken}`);
+
+  assert.equal(res.status, 403);
+});

@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useConfirm } from '../context/ConfirmContext.jsx';
 
 export function ProjectsPage() {
   const { isAdmin } = useAuth();
+  const confirm = useConfirm();
   const [projects, setProjects] = useState([]);
   const [newProjectName, setNewProjectName] = useState('');
   const [loading, setLoading] = useState(true);
@@ -28,6 +30,24 @@ export function ProjectsPage() {
     try {
       await api.createProject(newProjectName);
       setNewProjectName('');
+      await refresh();
+    } catch {
+      // surfaced via the global error toast
+    }
+  }
+
+  async function handleDeleteProject(e, project) {
+    e.preventDefault();
+    e.stopPropagation();
+    const confirmed = await confirm({
+      title: 'Delete project',
+      message: `Delete project "${project.name}"? This removes all its branches and env vars. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      danger: true,
+    });
+    if (!confirmed) return;
+    try {
+      await api.deleteProject(project.id);
       await refresh();
     } catch {
       // surfaced via the global error toast
@@ -70,6 +90,15 @@ export function ProjectsPage() {
                 <span className="badge badge-neutral">{project.env_var_count} env var{project.env_var_count === 1 ? '' : 's'}</span>
                 {project.recent_change_count > 0 && (
                   <span className="badge badge-pending">{project.recent_change_count} recent change{project.recent_change_count === 1 ? '' : 's'}</span>
+                )}
+                {isAdmin && (
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={(e) => handleDeleteProject(e, project)}
+                  >
+                    Delete
+                  </button>
                 )}
               </div>
             </div>

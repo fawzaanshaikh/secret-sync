@@ -42,4 +42,11 @@ router.delete('/:projectId/members/:userId', requireAuth, requireAdmin, (req, re
   res.status(204).end();
 });
 
+router.delete('/:projectId', requireAuth, requireAdmin, (req, res) => {
+  const project = projectRepository.findById(Number(req.params.projectId));
+  if (!project) return res.status(404).json({ error: 'Project not found' });
+  projectRepository.delete(project.id);
+  res.status(204).end();
+});
+
 export default router;
