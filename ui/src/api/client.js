@@ -71,6 +71,7 @@ export const api = {
   getProject: (projectId) => request(`/projects/${projectId}`),
   addMember: (projectId, userId) => request(`/projects/${projectId}/members`, { method: 'POST', body: { userId } }),
   removeMember: (projectId, userId) => request(`/projects/${projectId}/members/${userId}`, { method: 'DELETE' }),
+  deleteProject: (projectId) => request(`/projects/${projectId}`, { method: 'DELETE' }),
 
   createBranch: (projectId, name) => request(`/projects/${projectId}/branches`, { method: 'POST', body: { name } }),
   updateBranchProtection: (projectId, branchId, payload) =>
