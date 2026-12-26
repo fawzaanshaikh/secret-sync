@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { branchRepository } from '../repositories/branchRepository.js';
 import { projectRepository } from '../repositories/projectRepository.js';
-import { requireAuth, requireAdmin } from '../middleware/auth.js';
+import { requireAuth, requireAdmin, requirePasswordConfirmation } from '../middleware/auth.js';
 import { requireProjectMember } from '../middleware/projectAccess.js';
 
 const router = Router({ mergeParams: true });
@@ -28,7 +28,7 @@ router.post('/', requireAuth, requireProjectMember, (req, res) => {
   res.status(201).json(branch);
 });
 
-router.patch('/:branchId/protection', requireAuth, requireAdmin, (req, res) => {
+router.patch('/:branchId/protection', requireAuth, requireAdmin, requirePasswordConfirmation, (req, res) => {
   const parsed = z
     .object({ isProtected: z.boolean(), requiredApprovals: z.number().int().min(1).max(10) })
     .safeParse(req.body);
@@ -55,7 +55,7 @@ router.patch('/:branchId/protection', requireAuth, requireAdmin, (req, res) => {
   res.json(branch);
 });
 
-router.put('/:branchId/reviewers', requireAuth, requireAdmin, (req, res) => {
+router.put('/:branchId/reviewers', requireAuth, requireAdmin, requirePasswordConfirmation, (req, res) => {
   const parsed = z.object({ userIds: z.array(z.number().int()) }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
 

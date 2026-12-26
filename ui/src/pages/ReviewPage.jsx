@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useConfirm } from '../context/ConfirmContext.jsx';
 
 function ChangeRow({ change }) {
   const [revealed, setRevealed] = useState(false);
@@ -28,13 +30,26 @@ function ChangeRow({ change }) {
 }
 
 function ProposalCard({ proposal, onReviewed }) {
+  const { isAdmin } = useAuth();
+  const confirm = useConfirm();
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   async function decide(decision) {
+    let password;
+    if (isAdmin) {
+      password = await confirm({
+        title: decision === 'approve' ? 'Approve proposal' : 'Reject proposal',
+        message: `${decision === 'approve' ? 'Approve' : 'Reject'} proposal #${proposal.id}? Confirm your password to continue.`,
+        confirmLabel: decision === 'approve' ? 'Approve' : 'Reject',
+        danger: decision === 'reject',
+        requirePassword: true,
+      });
+      if (!password) return;
+    }
     setSubmitting(true);
     try {
-      await api.reviewProposal(proposal.id, decision, comment || undefined);
+      await api.reviewProposal(proposal.id, decision, comment || undefined, password);
       onReviewed();
     } catch {
       // surfaced via the global error toast

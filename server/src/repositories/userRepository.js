@@ -17,6 +17,10 @@ export const userRepository = {
     return getDb().prepare('SELECT * FROM users WHERE username = ?').get(username);
   },
 
+  findPasswordHash(id) {
+    return getDb().prepare('SELECT password_hash FROM users WHERE id = ?').get(id)?.password_hash;
+  },
+
   countAll() {
     return getDb().prepare('SELECT COUNT(*) AS count FROM users').get().count;
   },

@@ -27,8 +27,15 @@ export function ProjectsPage() {
 
   async function handleCreateProject(e) {
     e.preventDefault();
+    const password = await confirm({
+      title: 'Create project',
+      message: `Create project "${newProjectName}"? Confirm your password to continue.`,
+      confirmLabel: 'Create',
+      requirePassword: true,
+    });
+    if (!password) return;
     try {
-      await api.createProject(newProjectName);
+      await api.createProject(newProjectName, password);
       setNewProjectName('');
       await refresh();
     } catch {
@@ -39,15 +46,16 @@ export function ProjectsPage() {
   async function handleDeleteProject(e, project) {
     e.preventDefault();
     e.stopPropagation();
-    const confirmed = await confirm({
+    const password = await confirm({
       title: 'Delete project',
       message: `Delete project "${project.name}"? This removes all its branches and env vars. This cannot be undone.`,
       confirmLabel: 'Delete',
       danger: true,
+      requirePassword: true,
     });
-    if (!confirmed) return;
+    if (!password) return;
     try {
-      await api.deleteProject(project.id);
+      await api.deleteProject(project.id, password);
       await refresh();
     } catch {
       // surfaced via the global error toast
