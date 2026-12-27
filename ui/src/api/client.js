@@ -67,17 +67,19 @@ export const api = {
   createUser: (payload) => request('/users', { method: 'POST', body: payload }),
 
   listProjects: () => request('/projects'),
-  createProject: (name) => request('/projects', { method: 'POST', body: { name } }),
+  createProject: (name, password) => request('/projects', { method: 'POST', body: { name, password } }),
   getProject: (projectId) => request(`/projects/${projectId}`),
-  addMember: (projectId, userId) => request(`/projects/${projectId}/members`, { method: 'POST', body: { userId } }),
-  removeMember: (projectId, userId) => request(`/projects/${projectId}/members/${userId}`, { method: 'DELETE' }),
-  deleteProject: (projectId) => request(`/projects/${projectId}`, { method: 'DELETE' }),
+  addMember: (projectId, userId, password) =>
+    request(`/projects/${projectId}/members`, { method: 'POST', body: { userId, password } }),
+  removeMember: (projectId, userId, password) =>
+    request(`/projects/${projectId}/members/${userId}`, { method: 'DELETE', body: { password } }),
+  deleteProject: (projectId, password) => request(`/projects/${projectId}`, { method: 'DELETE', body: { password } }),
 
   createBranch: (projectId, name) => request(`/projects/${projectId}/branches`, { method: 'POST', body: { name } }),
-  updateBranchProtection: (projectId, branchId, payload) =>
-    request(`/projects/${projectId}/branches/${branchId}/protection`, { method: 'PATCH', body: payload }),
-  setBranchReviewers: (projectId, branchId, userIds) =>
-    request(`/projects/${projectId}/branches/${branchId}/reviewers`, { method: 'PUT', body: { userIds } }),
+  updateBranchProtection: (projectId, branchId, payload, password) =>
+    request(`/projects/${projectId}/branches/${branchId}/protection`, { method: 'PATCH', body: { ...payload, password } }),
+  setBranchReviewers: (projectId, branchId, userIds, password) =>
+    request(`/projects/${projectId}/branches/${branchId}/reviewers`, { method: 'PUT', body: { userIds, password } }),
 
   listEnvVars: (projectId, branchId) => request(`/projects/${projectId}/env/${branchId}`),
   submitEnvChanges: (projectId, branchId, changes) =>
@@ -87,8 +89,8 @@ export const api = {
   listBranchProposals: (branchId, status) =>
     request(`/proposals/branch/${branchId}${status ? `?status=${status}` : ''}`),
   getProposal: (proposalId) => request(`/proposals/${proposalId}`),
-  reviewProposal: (proposalId, decision, comment) =>
-    request(`/proposals/${proposalId}/reviews`, { method: 'POST', body: { decision, comment } }),
+  reviewProposal: (proposalId, decision, comment, password) =>
+    request(`/proposals/${proposalId}/reviews`, { method: 'POST', body: { decision, comment, password } }),
 
   listRecentActivity: (limit) => request(`/activity/recent${limit ? `?limit=${limit}` : ''}`),
   listDailyActivity: (days) => request(`/activity/daily${days ? `?days=${days}` : ''}`),

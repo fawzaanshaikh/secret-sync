@@ -50,7 +50,7 @@ test('non-member cannot read a project they are not part of', async () => {
   const projectRes = await request(app)
     .post('/api/projects')
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ name: 'private-project' });
+    .send({ name: 'private-project', password: 'adminpass123' });
   const projectId = projectRes.body.id;
 
   await request(app)
@@ -80,7 +80,7 @@ test('writing to an unprotected branch applies immediately, no proposal needed',
   const projectRes = await request(app)
     .post('/api/projects')
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ name: 'open-branch-project' });
+    .send({ name: 'open-branch-project', password: 'adminpass123' });
   const projectId = projectRes.body.id;
 
   const branchRes = await request(app)
@@ -106,7 +106,7 @@ test('required approvals cannot exceed eligible reviewers (project members minus
   const projectRes = await request(app)
     .post('/api/projects')
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ name: 'approval-cap-project' });
+    .send({ name: 'approval-cap-project', password: 'adminpass123' });
   const projectId = projectRes.body.id;
   const project = await request(app)
     .get(`/api/projects/${projectId}`)
@@ -117,7 +117,7 @@ test('required approvals cannot exceed eligible reviewers (project members minus
   const tooHigh = await request(app)
     .patch(`/api/projects/${projectId}/branches/${branchId}/protection`)
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ isProtected: true, requiredApprovals: 1 });
+    .send({ isProtected: true, requiredApprovals: 1, password: 'adminpass123' });
   assert.equal(tooHigh.status, 400);
 
   await request(app)
@@ -131,19 +131,19 @@ test('required approvals cannot exceed eligible reviewers (project members minus
   await request(app)
     .post(`/api/projects/${projectId}/members`)
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ userId: memberId });
+    .send({ userId: memberId, password: 'adminpass123' });
 
   // Now 2 members -> max 1 possible approval. Requesting 2 should still fail.
   const stillTooHigh = await request(app)
     .patch(`/api/projects/${projectId}/branches/${branchId}/protection`)
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ isProtected: true, requiredApprovals: 2 });
+    .send({ isProtected: true, requiredApprovals: 2, password: 'adminpass123' });
   assert.equal(stillTooHigh.status, 400);
 
   const ok = await request(app)
     .patch(`/api/projects/${projectId}/branches/${branchId}/protection`)
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ isProtected: true, requiredApprovals: 1 });
+    .send({ isProtected: true, requiredApprovals: 1, password: 'adminpass123' });
   assert.equal(ok.status, 200);
 });
 
@@ -155,7 +155,7 @@ test('restricting reviewers to fewer people than required approvals is rejected'
   const projectRes = await request(app)
     .post('/api/projects')
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ name: 'reviewer-cap-project' });
+    .send({ name: 'reviewer-cap-project', password: 'adminpass123' });
   const projectId = projectRes.body.id;
   const project = await request(app)
     .get(`/api/projects/${projectId}`)
@@ -175,21 +175,113 @@ test('restricting reviewers to fewer people than required approvals is rejected'
     await request(app)
       .post(`/api/projects/${projectId}/members`)
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ userId });
+      .send({ userId, password: 'adminpass123' });
   }
 
   await request(app)
     .patch(`/api/projects/${projectId}/branches/${branchId}/protection`)
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ isProtected: true, requiredApprovals: 2 });
+    .send({ isProtected: true, requiredApprovals: 2, password: 'adminpass123' });
 
   // 2 required approvals, but restricting to a single reviewer can only ever produce 1.
   const res = await request(app)
     .put(`/api/projects/${projectId}/branches/${branchId}/reviewers`)
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ userIds: [rev1] });
+    .send({ userIds: [rev1], password: 'adminpass123' });
 
   assert.equal(res.status, 400);
+});
+
+test('admin-only actions require a correct password confirmation', async () => {
+  await request(app).post('/api/auth/setup').send({ username: 'admin8', password: 'adminpass123' });
+  const adminLogin = await request(app).post('/api/auth/login').send({ username: 'admin8', password: 'adminpass123' });
+  const adminToken = adminLogin.body.token;
+
+  const noPassword = await request(app)
+    .post('/api/projects')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ name: 'needs-password' });
+  assert.equal(noPassword.status, 400);
+
+  const wrongPassword = await request(app)
+    .post('/api/projects')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ name: 'needs-password', password: 'not-the-password' });
+  assert.equal(wrongPassword.status, 401);
+
+  const correctPassword = await request(app)
+    .post('/api/projects')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ name: 'needs-password', password: 'adminpass123' });
+  assert.equal(correctPassword.status, 201);
+});
+
+test('proposal review by an admin requires password confirmation, by a member does not', async () => {
+  await request(app).post('/api/auth/setup').send({ username: 'admin9', password: 'adminpass123' });
+  const adminLogin = await request(app).post('/api/auth/login').send({ username: 'admin9', password: 'adminpass123' });
+  const adminToken = adminLogin.body.token;
+
+  const projectRes = await request(app)
+    .post('/api/projects')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ name: 'review-gate-project', password: 'adminpass123' });
+  const projectId = projectRes.body.id;
+  const project = await request(app)
+    .get(`/api/projects/${projectId}`)
+    .set('Authorization', `Bearer ${adminToken}`);
+  const branchId = project.body.branches[0].id;
+
+  await request(app)
+    .post('/api/users')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ username: 'reviewer-gate-1', password: 'memberpass123', role: 'member' });
+  await request(app)
+    .post('/api/users')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ username: 'other-admin-gate', password: 'otheradminpass123', role: 'admin' });
+
+  const usersRes = await request(app).get('/api/users').set('Authorization', `Bearer ${adminToken}`);
+  const memberReviewerId = usersRes.body.find((u) => u.username === 'reviewer-gate-1').id;
+  const otherAdminId = usersRes.body.find((u) => u.username === 'other-admin-gate').id;
+  for (const userId of [memberReviewerId, otherAdminId]) {
+    await request(app)
+      .post(`/api/projects/${projectId}/members`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ userId, password: 'adminpass123' });
+  }
+
+  // 3 eligible members (minus the proposer) -> max 2 approvals, so require both
+  // the member and the second admin to approve before this applies.
+  await request(app)
+    .patch(`/api/projects/${projectId}/branches/${branchId}/protection`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ isProtected: true, requiredApprovals: 2, password: 'adminpass123' });
+
+  const proposeRes = await request(app)
+    .post(`/api/projects/${projectId}/env/${branchId}`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ changes: [{ key: 'A', action: 'add', newValue: '1' }] });
+  const proposalId = proposeRes.body.proposal.id;
+
+  const memberLogin = await request(app).post('/api/auth/login').send({ username: 'reviewer-gate-1', password: 'memberpass123' });
+  const memberApprove = await request(app)
+    .post(`/api/proposals/${proposalId}/reviews`)
+    .set('Authorization', `Bearer ${memberLogin.body.token}`)
+    .send({ decision: 'approve' });
+  assert.equal(memberApprove.status, 200);
+
+  const otherAdminLogin = await request(app).post('/api/auth/login').send({ username: 'other-admin-gate', password: 'otheradminpass123' });
+  const adminApproveNoPassword = await request(app)
+    .post(`/api/proposals/${proposalId}/reviews`)
+    .set('Authorization', `Bearer ${otherAdminLogin.body.token}`)
+    .send({ decision: 'approve' });
+  assert.equal(adminApproveNoPassword.status, 400);
+
+  const adminApproveWithPassword = await request(app)
+    .post(`/api/proposals/${proposalId}/reviews`)
+    .set('Authorization', `Bearer ${otherAdminLogin.body.token}`)
+    .send({ decision: 'approve', password: 'otheradminpass123' });
+  assert.equal(adminApproveWithPassword.status, 200);
 });
 
 test('admin can delete a project, cascading its branches and env vars', async () => {
@@ -200,12 +292,13 @@ test('admin can delete a project, cascading its branches and env vars', async ()
   const projectRes = await request(app)
     .post('/api/projects')
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ name: 'deletable-project' });
+    .send({ name: 'deletable-project', password: 'adminpass123' });
   const projectId = projectRes.body.id;
 
   const del = await request(app)
     .delete(`/api/projects/${projectId}`)
-    .set('Authorization', `Bearer ${adminToken}`);
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ password: 'adminpass123' });
   assert.equal(del.status, 204);
 
   const getAfterDelete = await request(app)
@@ -225,7 +318,7 @@ test('member cannot delete a project (admin-only route)', async () => {
   const projectRes = await request(app)
     .post('/api/projects')
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ name: 'member-cannot-delete-project' });
+    .send({ name: 'member-cannot-delete-project', password: 'adminpass123' });
   const projectId = projectRes.body.id;
 
   await request(app)

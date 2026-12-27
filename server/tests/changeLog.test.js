@@ -19,7 +19,7 @@ async function setupAdminAndProject(suffix) {
   const projectRes = await request(app)
     .post('/api/projects')
     .set('Authorization', `Bearer ${token}`)
-    .send({ name: `project-${suffix}` });
+    .send({ name: `project-${suffix}`, password: 'adminpass123' });
   const projectId = projectRes.body.id;
 
   const project = await request(app)
@@ -65,7 +65,7 @@ test('an approved proposal records a change_log entry with source "proposal"', a
   await request(app)
     .post(`/api/projects/${projectId}/members`)
     .set('Authorization', `Bearer ${token}`)
-    .send({ userId: reviewerId });
+    .send({ userId: reviewerId, password: 'adminpass123' });
 
   const proposeRes = await request(app)
     .post(`/api/projects/${projectId}/env/${mainBranchId}`)
@@ -144,7 +144,7 @@ test('pending proposals include the proposer username and branch/project names',
   await request(app)
     .post(`/api/projects/${projectId}/members`)
     .set('Authorization', `Bearer ${token}`)
-    .send({ userId: reviewerId });
+    .send({ userId: reviewerId, password: 'adminpass123' });
 
   await request(app)
     .post(`/api/projects/${projectId}/env/${mainBranchId}`)

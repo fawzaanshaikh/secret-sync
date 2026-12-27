@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { proposalRepository } from '../repositories/proposalRepository.js';
 import { proposalService, ForbiddenError } from '../services/proposalService.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requirePasswordConfirmationIfAdmin } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -26,7 +26,7 @@ const reviewSchema = z.object({
   comment: z.string().max(500).optional(),
 });
 
-router.post('/:proposalId/reviews', requireAuth, (req, res) => {
+router.post('/:proposalId/reviews', requireAuth, requirePasswordConfirmationIfAdmin, (req, res) => {
   const parsed = reviewSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
 
