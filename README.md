@@ -1,6 +1,6 @@
 # SecretSync
 
-Self-hosted environment variable sharing for dev teams, with per-branch RBAC and a GitHub-PR-style review flow for protected branches.
+Self-hosted environment variable sharing for dev teams, with per-branch RBAC and a GitHub-PR-style review flow for protected branches
 
 ## Requirements
 
